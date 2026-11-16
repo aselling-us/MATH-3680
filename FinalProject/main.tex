@@ -9,7 +9,7 @@
 \usepackage{fullpage}
 \usepackage{imakeidx} %make index
 \makeindex[title=Index of Terms, columns=3, columnsep=20pt, intoc]
-
+\usepackage{float} % for H for tables
 \usepackage{enumerate}
 \usepackage{array,tabularx,multirow} %Helpful for certain tables and table features
 \usepackage{graphicx}
@@ -21,6 +21,7 @@
 \definecolor{linkblue}{HTML}{56B7E6}
 \usepackage{hyperref}%%Generally hyperref should be the last package loaded.
 
+\usepackage{callouts-box} %% for notesbox used for callouts
 \hypersetup{
     colorlinks=true,
     linkcolor=linkblue,   % TOC entries, TOC/index page numbers, internal refs
@@ -61,7 +62,9 @@ Introduction to Database Management Systems}}
 \input{sections/03-Normalization.tex}
 \section{Basic SQL Statements}
 \section{Advanced Relational Algebra}
-\section{From English To SQL to Rel. Alg.}
+\section{Logical Query Planning, \texttt{Group By}, \texttt{Having}}
+\section{Nested SQL}
+
 \section{External Content Referenced}
 Here is where I wanted to link any external resources I used to help in learning the material outside of Cal Poly IP. 
 
