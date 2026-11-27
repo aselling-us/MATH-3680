@@ -42,6 +42,19 @@
 \renewcommand{\cftsecpagefont}{\bfseries} % Section page numbers bold
 \renewcommand{\cftsubsecfont}{\itshape\/} % Subsection titles italic
 
+% This is for code block environments. I have had trouble with installs ecpsecially between mac and windows shared repositories so if there are issues let me know! Build for me on macOS
+% also it requires python package pygmentize. if trouble try brew install pygments
+% minted may need to. point to python package /usr/bin/python3
+\usepackage[final]{minted}
+
+\setminted{
+    linenos,
+  fontsize=\small,
+  breaklines,
+  % a single vertical line to the left of the code, not a full box
+  frame=leftline
+}
+
 % Begin Cover Page
 \title{Math 3680 — Final Project \\
 \large {A Typeset Document of Notes from CSC 3665 — \\
@@ -60,6 +73,7 @@ Introduction to Database Management Systems}}
 \input{sections/01-Basic-Relational-Algebra.tex}
 \input{sections/02-Entity-Relationship-Diagrams.tex}
 \input{sections/03-Normalization.tex}
+\input{sections/04-Basic-SQL-Statements.tex}
 \section{Basic SQL Statements}
 \section{Advanced Relational Algebra}
 \section{Logical Query Planning, \texttt{Group By}, \texttt{Having}}
@@ -68,6 +82,13 @@ Introduction to Database Management Systems}}
 \section{External Content Referenced}
 Here is where I wanted to link any external resources I used to help in learning the material outside of Cal Poly IP. 
 
+% https://dev.mysql.com/doc/en/create-table.html
+
+% https://dev.mysql.com/doc/en/drop-table.html
+
+% https://dev.mysql.com/doc/en/alter-table.html
+
+% https://www.w3schools.com/sql/sql_constraints.asp
 
 \newpage
 \printindex

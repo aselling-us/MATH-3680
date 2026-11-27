@@ -31,7 +31,9 @@ A \newterm{candidate key} is a minimal super key, meaning it has no extraneous a
 
 From the candidate keys, a \newterm{primary key} is selected. By convention, the primary key is underlined. The primary key is the main candidate key chosen to uniquely identify each row in the table. In our STUDENT table, \{StudentID\} could be chosen as the primary key. Then, \{SSN\} would be considered an \newterm{alternate key}, which is a candidate key not selected as the primary key. The reason we select \{StudentID\} over \{SSN\} is that \{SSN\} has real-world representation, which we call a \newterm{natural key}. We do not want to conflate real world attributes with database management tools such as primary keys.
 
-\textbf{A real world example}: What if we were using an email as the primary key? Then, if the email schema changes due to the business being bought out or renamed, we are stuck! A change like \texttt{<firstinitial><lastname>@company.com} to \texttt{<firstname>.<lastname>@company2.com} would break the database.
+\textbf{A real world example}: What if we were using an email as the primary key? Then, if the email schema changes due to the business being bought out or renamed, we are stuck! 
+
+A change like \texttt{<firstinitial><lastname>@company.com} to \texttt{<firstname>.<lastname>@company2.com} would break the database.
 
 This is why we introduce \newterm{surrogate keys}. Surrogate keys are keys with no real world meaning, often stable identifiers that do not change. This includes auto-incrementing integers, Universally Unique Identifiers (\newterm{UUIDs}), or Hex Codes that do not have the opportunity to change. In short, we \textbf{prefer surrogate keys as primary keys} to ensure stability and avoid issues with real-world attribute changes.
 

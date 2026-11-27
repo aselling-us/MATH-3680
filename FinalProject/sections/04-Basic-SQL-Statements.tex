@@ -1,0 +1,101 @@
+\section{Basic SQL Statements}
+From the mermaid diagrams and normalization rules, we can now actually establish the SQL statements that create and modify data. This wasn't a major focus of the course, since many tools exist now to automatically generate these statements.
+\subsection{DDL}
+SQL \newterm{Data Definition Language}, or DDL \index{DDL|seealso{Data Definition Language}} is a set of queries that defines a table or database. This includes
+
+\begin{itemize}
+    \item Creating a table
+    \item Modifying a table
+    \item Removing a table
+    \item Adding or modifying constraints on a table
+\end{itemize}
+
+To create a table\index{create table}
+\begin{minted}{sql}
+    CREATE TABLE <table name> (...)
+\end{minted}
+
+The \dots represents a comma seperated set of column definitions, in the form \texttt{name} \texttt{data type} and optional \texttt{constraints}
+\begin{minted}{sql}
+    columnname datatype <constraints>
+\end{minted}
+
+Where the constraints can help normalize the tables
+\begin{itemize}
+    \item \mintinline{sql}|NOT NULL| Column may not have a null (empty) value.
+    \item \mintinline{sql}|UNIQUE| Column may not have an already existing value.
+    \item \mintinline{sql}|PRIMARY KEY| Column uniquely indentifies a row of a table. This is a combination of \mintinline{sql}|NOT NULL| and \mintinline{sql}|UNIQUE|.
+    \item \mintinline{sql}|FOREIGN KEY| Column points to a primary key of a seperate table. Actions that would destroy the link are prevented.
+\end{itemize}
+
+Running \mintinline{sql}|CREATE TABLE IF NOT EXISTS <table name>| prevents the table from being created if it already exists.
+
+Also there exists \mintinline{sql}|DROP TABLE IF EXISTS <table name>| which does not throw an error if a dropped table is already dropped.\index{drop table}
+\subsubsection{Flights}
+For example, the flights database is constructed as followsx
+\begin{minted}{sql}
+CREATE TABLE airlines (
+    Id              INTEGER     PRIMARY KEY,
+    Airline         VARCHAR(255),
+    Abbreviation    VARCHAR(16) UNIQUE,
+    Country         VARCHAR(255)
+);
+
+CREATE TABLE airports (
+    City            VARCHAR(255),
+    AirportCode     CHAR(3)     PRIMARY KEY, -- must be 3
+    AirportName     VARCHAR(255),
+    Country         VARCHAR(255),
+    CountryAbbrev   VARCHAR(16)
+);
+CREATE TABLE flights (
+    Airline       INTEGER     NOT NULL,
+    FlightNo      INTEGER     NOT NULL,
+    SourceAirport CHAR(3)     NOT NULL,
+    DestAirport   CHAR(3)     NOT NULL,
+    PRIMARY KEY     (Airline, FlightNo),
+    CONSTRAINT fk_flights_airline        FOREIGN KEY (Airline) REFERENCES airlines(Id),
+    CONSTRAINT fk_flights_source_airport FOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),
+    CONSTRAINT fk_flights_dest_airport   FOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)
+);
+\end{minted}
+
+The name of the constraint (such as \mintinline{sql}|fk_flights_airline|) can be anything, it is not bound unlike the foreign key and references names.
+
+Additionally, as part of CRUD operations, which includes a sequence of changes (DROP, UPDATE) to rows that exist, or ADD new rows.\index{alter table}\index{update table|see{alter table}}
+\begin{minted}{sql}
+ALTER TABLE airports
+ADD Zip varchar(int);
+\end{minted}
+
+\subsection{DML}
+Related to DDL is \newterm{Data Manipulation Language}, or DML\index{DML|seealso{Data Manipulation Language}}. The commands here are used to \mintinline{sql}|INSERT|, \mintinline{sql}|UPDATE|, \mintinline{sql}|DELETE|.
+
+For the \newterm{insert} command, you must porvide the attributes of a given table, the table itself, and the values matched to each attributes. It is formatted as follows\index{insertion|see {insert}}
+\begin{minted}{sql}
+INSERT INTO TableName 
+(AttributeName1, AttributeName2, ..., AttributeN)
+VALUES
+(Value1, Value2, ..., ValueN)
+\end{minted}
+the number of values must match the number of attribute names and data types must be compatible with the corresponding attribute.
+
+For flights, we add airlines as follows
+\begin{minted}{sql}
+INSERT INTO airlines (Id, Airline, Abbreviation, Country) VALUES (1, 'United Airlines', 'UAL', 'USA');
+INSERT INTO airlines (Id, Airline, Abbreviation, Country) VALUES (2, 'US Airways', 'USAir', 'USA');
+INSERT INTO airlines (Id, Airline, Abbreviation, Country) VALUES (3, 'Delta Airlines', 'Delta', 'USA');
+\end{minted}
+This is continued for every airline, where each Id is different to allow it to be a primary key. After insertting all of the airlines, we then insert the airport
+\begin{minted}{sql}
+INSERT INTO airports (City, AirportCode, AirportName, Country, CountryAbbrev) VALUES ('Aberdeen', 'APG', 'Phillips AAF', 'United States', 'US');
+INSERT INTO airports (City, AirportCode, AirportName, Country, CountryAbbrev) VALUES ('Aberdeen', 'ABR', 'Municipal', 'United States', 'US');
+\end{minted}
+Then, we add flights, which map airlines to source airports and destination airports in the same row.
+\begin{minted}{sql}
+INSERT INTO flights (Airline, FlightNo, SourceAirport, DestAirport) VALUES (1, 28, 'APG', 'ABR');
+INSERT INTO flights (Airline, FlightNo, SourceAirport, DestAirport) VALUES (1, 29, 'AIK', 'ADT');
+INSERT INTO flights (Airline, FlightNo, SourceAirport, DestAirport) VALUES (1, 44, 'AKO', 'AKI');
+\end{minted}
+
+Within the tables, the order of insertion is flexible. However, between tables, flights must be created \textit{after} airports and airlines are filled out due to the \textit{foreign key}\index{insertion!order of}. To compensate, the dropping of the tables must be reversed: flights must be \textit{before} airports and airlines.
