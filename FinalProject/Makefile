@@ -1,0 +1,34 @@
+MAIN  = main.tex
+PDF   = $(MAIN:.tex=.pdf)
+BUILD = build
+VENV  = .venv
+
+.PHONY: all setup open clean distclean
+all: setup $(PDF)
+
+setup: $(VENV)/.installed
+
+$(VENV)/.installed: requirements.txt
+	python3 -m venv $(VENV)
+	$(VENV)/bin/pip install --upgrade pip
+	$(VENV)/bin/pip install -r requirements.txt
+	@touch $(VENV)/.installed
+
+$(PDF): $(MAIN)
+	mkdir -p $(BUILD)/mermaid
+	latexmk -pdf -g -shell-escape -outdir=$(BUILD) $(MAIN)
+	cp $(BUILD)/$(PDF) $(PDF)
+
+open: all
+	open -a Preview $(PDF)
+
+clean:
+	rm -rf $(BUILD)
+	rm -f *.aux *.log *.out *.toc *.lof *.lot *.fls *.fdb_latexmk *.synctex.gz
+	rm -f *.idx *.ind *.ilg
+	rm -f allanswers.tex allanswers.ans
+	rm -rf _minted* _*.minted
+
+distclean: clean
+	rm -f $(PDF)
+	rm -rf $(VENV)

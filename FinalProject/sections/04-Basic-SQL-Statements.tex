@@ -99,3 +99,33 @@ INSERT INTO flights (Airline, FlightNo, SourceAirport, DestAirport) VALUES (1, 4
 \end{minted}
 
 Within the tables, the order of insertion is flexible. However, between tables, flights must be created \textit{after} airports and airlines are filled out due to the \textit{foreign key}\index{insertion!order of}. To compensate, the dropping of the tables must be reversed: flights must be \textit{before} airports and airlines.
+
+\subsection{Select Statements}
+Now it was time to finally introduce \newterm{select statements}. Select statements in SQL are used to output only the rows (and columns) that match a query. A SQL select query is synonymous to a relational algebra \textit{Projection}
+
+\begin{successbox}[What does it mean for a query language to be \newterm{relationally complete}?]
+    Any relational algebra statement that you can correctly formulate must also be possible to write in SQL (and potentially even more). It is said that the SQL statement is \textit{at least as expressive as} relational algebra. \index{relationally complete}
+\end{successbox}
+
+A basic select query has the format of the following
+\begin{minted}{sql}
+SELECT <list of columns>
+FROM <table(s)>
+[ WHERE <row filter expression> ]
+;
+\end{minted}
+
+Here, the \textit{where} clause is optional. Selecting \mintinline{sql}|SELECT *| finds all possible rows from the table(s).
+
+\begin{question}
+\textit{From Lab365, Lab 6, Students 1}. Find all students who study in classroom 111. For each student list first and last name. Sort the output by the last name of the student.
+\end{question}
+\begin{answer}
+\begin{minted}{sql}
+SELECT DISTINCT FirstName, LastName
+FROM list
+WHERE classroom = 111
+ORDER BY LastName ASC;
+\end{minted}
+\end{answer}
+The \newterm{DISTINCT} removes duplicate rows from a SQL query result, returning only unique values.

@@ -317,3 +317,26 @@ FinalProject/mermaid/*.*
 
 .DS_Store
 W12/wk12_Beamer_startfile.pdf
+
+# Build output & virtual environment
+build/
+.venv/
+
+# Optional: ignore compiled PDF if you don't want it tracked in Git
+# main.pdf
+
+# Stray files if anyone runs pdflatex directly without make
+*.aux
+*.log
+*.out
+*.toc
+*.idx
+*.ind
+*.ilg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+allanswers.tex
+allanswers.ans
+_minted*
+_*.minted

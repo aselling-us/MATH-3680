@@ -19,16 +19,10 @@
 % \usepackage{animate} % this is for the newly learned animated package
 \usepackage{xcolor} % Required for color names
 \definecolor{linkblue}{HTML}{56B7E6}
-\usepackage{hyperref}%%Generally hyperref should be the last package loaded.
 
+% alternative: mdframed
 \usepackage{callouts-box} %% for notesbox used for callouts
-\hypersetup{
-    colorlinks=true,
-    linkcolor=linkblue,   % TOC entries, TOC/index page numbers, internal refs
-    urlcolor=linkblue,    % external URLs
-    citecolor=linkblue,
-    linktoc=page          % make page nums clicable
-}
+
 
 % italicize new terms, and add them to the index
 \newcommand{\newterm}[1]{\textit{#1}\index{#1}}
@@ -45,7 +39,7 @@
 % This is for code block environments. I have had trouble with installs ecpsecially between mac and windows shared repositories so if there are issues let me know! Build for me on macOS
 % also it requires python package pygmentize. if trouble try brew install pygments
 % minted may need to. point to python package /usr/bin/python3
-\usepackage[final]{minted}
+\usepackage{minted}
 
 \setminted{
     linenos,
@@ -55,17 +49,54 @@
   frame=leftline
 }
 
+\usepackage{amsthm}
+% The answers package is the simplest way to keep your exact \begin{question} and \begin{answer} syntax while moving all answers to the back of the document.
+\usepackage{answers}
+\tcbuselibrary{breakable,skins} % Loads breakable & skins safely on top of callouts-box's tcolorbox
+\Newassociation{answer}{Solution}{allanswers}
+
+\theoremstyle{definition}
+\newtheorem{question}{Question}
+
+% Adds a soft faded highlight background around every \begin{question}
+\tcolorboxenvironment{question}{
+  colback=gray!10,        % Faded background color (try blue!6, yellow!12, or gray!8)
+  colframe=gray!30,       % Subtle border color (or set colframe=gray!10 to hide border)
+  boxrule=0.5pt,          % Thin border width (set to 0pt for no border)
+  arc=3pt,                % Slightly rounded corners
+  left=8pt, right=8pt,    % Inner horizontal padding
+  top=6pt, bottom=6pt,    % Inner vertical padding
+  before skip=10pt,       % Space above the box
+  after skip=6pt,         % Space below the box
+  breakable               % Allows long questions to split cleanly across page breaks
+}
+% Use \renewenvironment (not \newenvironment) to override the default Solution
+\renewenvironment{Solution}[1]
+  {\par\noindent\textbf{Answer #1.} }
+  {\par\medskip}
+\usepackage[en-US, showseconds=false, showzone=false]{datetime2}
+
+\usepackage{hyperref}%%Generally hyperref should be the last package loaded.
+\hypersetup{
+    colorlinks=true,
+    linkcolor=linkblue,   % TOC entries, TOC/index page numbers, internal refs
+    urlcolor=linkblue,    % external URLs
+    citecolor=linkblue,
+    linktoc=page          % make page nums clicable
+}
+
 % Begin Cover Page
 \title{Math 3680 — Final Project \\
 \large {A Typeset Document of Notes from CSC 3665 — \\
 Introduction to Database Management Systems}}
 \author{Arjan Singh Ellingson}
 %\date{August 24th, 2026}
-\date{\today}
+\date{Last updated: \today\ at \DTMcurrenttime}
 \begin{document}
+\Opensolutionfile{allanswers} % Start recording answers
 \newpage
 \maketitle
-% FIXME attempt to place toc here, move to new page if not possible
+\newpage
 \tableofcontents
 
 \newpage
@@ -74,13 +105,12 @@ Introduction to Database Management Systems}}
 \input{sections/02-Entity-Relationship-Diagrams.tex}
 \input{sections/03-Normalization.tex}
 \input{sections/04-Basic-SQL-Statements.tex}
-\section{Basic SQL Statements}
-\section{Advanced Relational Algebra}
+\input{sections/05-Advanced-Relational-Algebra.tex}
 \section{Logical Query Planning, \texttt{Group By}, \texttt{Having}}
 \section{Nested SQL}
 
 \section{External Content Referenced}
-Here is where I wanted to link any external resources I used to help in learning the material outside of Cal Poly IP. 
+Here is where I wanted to link any external resources I used to help in learning the material outside of Cal Poly IP.
 
 % https://dev.mysql.com/doc/en/create-table.html
 
@@ -89,6 +119,11 @@ Here is where I wanted to link any external resources I used to help in learning
 % https://dev.mysql.com/doc/en/alter-table.html
 
 % https://www.w3schools.com/sql/sql_constraints.asp
+
+\Closesolutionfile{allanswers} % Stop recording answers
+\newpage
+\section{Answers to Practice Probs}
+\input{allanswers}
 
 \newpage
 \printindex
