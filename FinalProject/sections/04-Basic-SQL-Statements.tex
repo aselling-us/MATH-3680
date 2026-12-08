@@ -1,7 +1,7 @@
 \section{Basic SQL Statements}
 From the mermaid diagrams and normalization rules, we can now actually establish the SQL statements that create and modify data. This wasn't a major focus of the course, since many tools exist now to automatically generate these statements.
 \subsection{DDL}
-SQL \newterm{Data Definition Language}, or DDL \index{DDL|seealso{Data Definition Language}} is a set of queries that defines a table or database. This includes
+SQL \newterm{Data Definition Language}, or DDL \index{DDL|see{Data Definition Language}} is a set of queries that defines a table or database. This includes
 
 \begin{itemize}
     \item Creating a table
@@ -14,23 +14,23 @@ To create a table\index{create table}
 \begin{minted}{sql}
     CREATE TABLE <table name> (...)
 \end{minted}
-
+\footnote{In mysql, which is what we practiced, keywords are case insensitive; Select could be SELECT or select. Field / column names are generally case sensitive.}
 The \dots represents a comma seperated set of column definitions, in the form \texttt{name} \texttt{data type} and optional \texttt{constraints}
 \begin{minted}{sql}
     columnname datatype <constraints>
 \end{minted}
 
-Where the constraints can help normalize the tables
+Where the constraints can help normalize the tables\index{keywords!constraints}
 \begin{itemize}
-    \item \mintinline{sql}|NOT NULL| Column may not have a null (empty) value.
-    \item \mintinline{sql}|UNIQUE| Column may not have an already existing value.
-    \item \mintinline{sql}|PRIMARY KEY| Column uniquely indentifies a row of a table. This is a combination of \mintinline{sql}|NOT NULL| and \mintinline{sql}|UNIQUE|.
-    \item \mintinline{sql}|FOREIGN KEY| Column points to a primary key of a seperate table. Actions that would destroy the link are prevented.
+    \item \mintinline{sql}|NOT NULL| \index{keywords!NOT NULL}Column may not have a null (empty) value.
+    \item \mintinline{sql}|UNIQUE|\index{keywords!UNIQUE} Column may not have an already existing value.
+    \item \mintinline{sql}|PRIMARY KEY|\index{keywords!PRIMARY KEY} Column uniquely indentifies a row of a table. This is a combination of \mintinline{sql}|NOT NULL| and \mintinline{sql}|UNIQUE|.
+    \item \mintinline{sql}|FOREIGN KEY|\index{keywords!FOREIGN KEY} Column points to a primary key of a seperate table. Actions that would destroy the link are prevented.
 \end{itemize}
 
-Running \mintinline{sql}|CREATE TABLE IF NOT EXISTS <table name>| prevents the table from being created if it already exists.
+Running \mintinline{sql}|CREATE TABLE IF NOT EXISTS <table name>| prevents the table from being created if it already exists.\index{keywords!CREATE}
 
-Also there exists \mintinline{sql}|DROP TABLE IF EXISTS <table name>| which does not throw an error if a dropped table is already dropped.\index{drop table}
+Also there exists \mintinline{sql}|DROP TABLE IF EXISTS <table name>| which does not throw an error if a dropped table is already dropped.\index{keywords!DROP}
 \subsubsection{Flights}
 For example, the flights database is constructed as followsx
 \begin{minted}{sql}
@@ -38,12 +38,12 @@ CREATE TABLE airlines (
     Id              INTEGER     PRIMARY KEY,
     Airline         VARCHAR(255),
     Abbreviation    VARCHAR(16) UNIQUE,
-    Country         VARCHAR(255)
+    Country         VARCHAR(255) DEFAULT 'USA'
 );
 
 CREATE TABLE airports (
     City            VARCHAR(255),
-    AirportCode     CHAR(3)     PRIMARY KEY, -- must be 3
+    AirportCode     CHAR(3)     PRIMARY KEY, -- must be 3 or shorter
     AirportName     VARCHAR(255),
     Country         VARCHAR(255),
     CountryAbbrev   VARCHAR(16)
@@ -62,14 +62,26 @@ CREATE TABLE flights (
 
 The name of the constraint (such as \mintinline{sql}|fk_flights_airline|) can be anything, it is not bound unlike the foreign key and references names.
 
-Additionally, as part of CRUD operations, which includes a sequence of changes (DROP, UPDATE) to rows that exist, or ADD new rows.\index{alter table}\index{update table|see{alter table}}
+Allowed datatypes for columns include \mintinline{sql}|INTEGER|, \mintinline{sql}|CHAR(n)|, \mintinline{sql}|VARCHAR(n)|, \mintinline{sql}|DATE|, \mintinline{sql}|DECIMAL(x,y)| (with $x$ total digits and $y$ after the decimal), and more. The \mintinline{sql}|n| in the parentheses is the maximum number of characters allowed for that column.
+
+Additionally, as part of CRUD operations, which includes a sequence of changes (DROP, UPDATE) to rows that exist, or ADD new rows.
+\begin{minted}{sql}
+UPDATE airlines
+SET Country = 'United States'
+WHERE Id = 1;
+
+DELETE FROM flights
+WHERE Airline = 1 AND FlightNo = 28;
+\end{minted}
+
+\index{alter table}\index{update table|see{alter table}}
 \begin{minted}{sql}
 ALTER TABLE airports
 ADD Zip varchar(int);
 \end{minted}
 
 \subsection{DML}
-Related to DDL is \newterm{Data Manipulation Language}, or DML\index{DML|seealso{Data Manipulation Language}}. The commands here are used to \mintinline{sql}|INSERT|, \mintinline{sql}|UPDATE|, \mintinline{sql}|DELETE|.
+Related to DDL is \newterm{Data Manipulation Language}, or DML\index{DML|see{Data Manipulation Language}}. The commands here are used to \mintinline{sql}|INSERT|, \mintinline{sql}|UPDATE|, \mintinline{sql}|DELETE|.
 
 For the \newterm{insert} command, you must porvide the attributes of a given table, the table itself, and the values matched to each attributes. It is formatted as follows\index{insertion|see {insert}}
 \begin{minted}{sql}
@@ -101,7 +113,7 @@ INSERT INTO flights (Airline, FlightNo, SourceAirport, DestAirport) VALUES (1, 4
 Within the tables, the order of insertion is flexible. However, between tables, flights must be created \textit{after} airports and airlines are filled out due to the \textit{foreign key}\index{insertion!order of}. To compensate, the dropping of the tables must be reversed: flights must be \textit{before} airports and airlines.
 
 \subsection{Select Statements}
-Now it was time to finally introduce \newterm{select statements}. Select statements in SQL are used to output only the rows (and columns) that match a query. A SQL select query is synonymous to a relational algebra \textit{Projection}
+Now it was time to finally introduce \textit{select statements}\index{keywords!SELECT}. Select statements in SQL are used to output only the rows (and columns) that match a query. A SQL select query is synonymous to a relational algebra \textit{Projection}
 
 \begin{successbox}[What does it mean for a query language to be \newterm{relationally complete}?]
     Any relational algebra statement that you can correctly formulate must also be possible to write in SQL (and potentially even more). It is said that the SQL statement is \textit{at least as expressive as} relational algebra. \index{relationally complete}
@@ -115,17 +127,57 @@ FROM <table(s)>
 ;
 \end{minted}
 
-Here, the \textit{where} clause is optional. Selecting \mintinline{sql}|SELECT *| finds all possible rows from the table(s).
+Here, the \textit{where}\index{keywords!WHERE} clause is optional. Selecting \mintinline{sql}|SELECT *| finds all possible rows from the table(s).
+
+We can then introduce conditions for the WHERE clause as a filter, similar to relational algebra selection operator ($\sigma$). All comparison operators ($=$,$!=$ and $<>$ \textit{for not equal}, $>$ and $>=$, $<$ and $<=$) are valid for field comparison. Additionally, comparisons can be combined or inverted using the logical operators $\texttt{AND}$ ($\land$), $\texttt{OR}$ ($\lor$), and $\texttt{NOT}$ ($\neg$).
+
 
 \begin{question}
-\textit{From Lab365, Lab 6, Students 1}. Find all students who study in classroom 111. For each student list first and last name. Sort the output by the last name of the student.
+    \textit{From Lab365, Lab 6, Students 1}. Find all students who study in classroom 111. For each student list first and last name. Sort the output by the last name of the student.
+    \begin{answer}
+        \begin{minted}{sql}
+    SELECT DISTINCT FirstName, LastName
+    FROM list
+    WHERE classroom = 111
+    ORDER BY LastName ASC;
+    \end{minted}
+    \end{answer}
 \end{question}
+The \textit{DISTINCT}\index{keywords!DISTINCT} removes duplicate rows from a SQL query result, returning only unique values.
+
+Another useful operator was the \mintinline{sql}|BETWEEN ... AND ...| \index{keywords!BETWEEN}to check a field lying within a range of operators. For example, the following query generates a list of all valid customer IDs that made at least one purchase between October 5 and October 11, 2007
+\begin{minted}{sql}
+SELECT customer
+FROM receipts
+WHERE saleDate BETWEEN '2007-10-05' AND '2007-10-11'
+AND customer IS NOT NULL
+\end{minted}
+
+Other clauses in where allow for \newterm{wildcards}:
+\begin{itemize}
+    \item \mintinline{sql}|WHERE Country IN ('USA', 'Canada')| Allows for a list of values to be checked against a field.
+    \item \mintinline{sql}|WHERE Airline LIKE 'United%'| \index{keywords!LIKE} Allows for a pattern to be matched against a field. The percent sign \% is a wildcard that matches any number of characters. \mintinline{sql}|WHERE name LIKE 'A%'| would match starting with A; \mintinline{sql}|WHERE name LIKE '%A'| would match ending with A; \mintinline{sql}|WHERE name LIKE 'b%s| would match starting with b and ending with s.
+    \item \mintinline{sql}|WHERE Country IS NULL| \index{keywords!IS NULL} Checks if a field is empty.
+    \item \mintinline{sql}|WHERE Country IS NOT NULL| Checks if a field is not empty.
+    \item 
+\end{itemize}
+
+
+To get data from two seperate tables, it is required (usually) to join them on a condition:
+\begin{question}
+\textit{FROM Lab365, Lab 5, Students-3} Find all teachers who teach fifth grade. Report first and last name of the teachers and the room number. Sort the output by room number.
 \begin{answer}
 \begin{minted}{sql}
-SELECT DISTINCT FirstName, LastName
-FROM list
-WHERE classroom = 111
-ORDER BY LastName ASC;
+SELECT DISTINCT First, Last, list.classroom
+FROM teachers
+INNER JOIN list ON list.classroom = teachers.classroom
+WHERE list.grade = 5
+ORDER BY classroom ASC
 \end{minted}
 \end{answer}
-The \newterm{DISTINCT} removes duplicate rows from a SQL query result, returning only unique values.
+\end{question}
+
+The \textit{INNER JOIN}\index{keywords!INNER JOIN} combines rows from two tables based on a related column. It only keeps rows that match in both tables.
+Other joins like \textit{LEFT JOIN}\index{keywords!LEFT JOIN} keep all rows from the left table even if there is no match.
+There is also \textit{RIGHT JOIN}\index{keywords!RIGHT JOIN} for the right table.
+And \textit{FULL JOIN}\index{keywords!FULL JOIN} keeps all rows from both tables, even if both sides have no match.

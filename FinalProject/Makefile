@@ -16,7 +16,7 @@ $(VENV)/.installed: requirements.txt
 
 $(PDF): $(MAIN)
 	mkdir -p $(BUILD)/mermaid
-	latexmk -pdf -g -shell-escape -outdir=$(BUILD) $(MAIN)
+	TEXINPUTS=".:$(BUILD):" latexmk -pdf -g -shell-escape -interaction=nonstopmode -outdir=$(BUILD) $(MAIN)
 	cp $(BUILD)/$(PDF) $(PDF)
 
 open: all
@@ -24,7 +24,7 @@ open: all
 
 clean:
 	rm -rf $(BUILD)
-	rm -f *.aux *.log *.out *.toc *.lof *.lot *.fls *.fdb_latexmk *.synctex.gz
+	rm -f *.aux *.log *.out *.toc *.lof *.lot *.fls *.fdb_latex_mk *.synctex.gz
 	rm -f *.idx *.ind *.ilg
 	rm -f allanswers.tex allanswers.ans
 	rm -rf _minted* _*.minted

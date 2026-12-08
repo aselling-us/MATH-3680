@@ -57,22 +57,29 @@
 
 \theoremstyle{definition}
 \newtheorem{question}{Question}
+\usepackage{etoolbox}
+\AtBeginEnvironment{question}{\def\Currentlabel{\thequestion}}
 
-% Adds a soft faded highlight background around every \begin{question}
 \tcolorboxenvironment{question}{
-  colback=gray!10,        % Faded background color (try blue!6, yellow!12, or gray!8)
-  colframe=gray!30,       % Subtle border color (or set colframe=gray!10 to hide border)
-  boxrule=0.5pt,          % Thin border width (set to 0pt for no border)
-  arc=3pt,                % Slightly rounded corners
-  left=8pt, right=8pt,    % Inner horizontal padding
-  top=6pt, bottom=6pt,    % Inner vertical padding
-  before skip=10pt,       % Space above the box
-  after skip=6pt,         % Space below the box
-  breakable               % Allows long questions to split cleanly across page breaks
+  colback=blue!10,
+  colframe=blue!30,
+  boxrule=0.5pt,
+  arc=3pt,
+  left=8pt, right=8pt,
+  top=6pt, bottom=6pt,
+  before skip=10pt,
+  after skip=10pt,
+  after upper={%
+    \par\vspace{-12pt}%
+    \noindent{\color{blue!30}\rule{\linewidth}{0.5pt}}%
+    \par\vspace*{1.5in}%
+    \noindent\hfill{\footnotesize\color{black!60} Answer on page~\pageref{sol:\thequestion}}%
+  },
+  breakable
 }
-% Use \renewenvironment (not \newenvironment) to override the default Solution
+
 \renewenvironment{Solution}[1]
-  {\par\noindent\textbf{Answer #1.} }
+  {\par\noindent\phantomsection\textbf{Answer #1.}\label{sol:#1} }
   {\par\medskip}
 \usepackage[en-US, showseconds=false, showzone=false]{datetime2}
 
