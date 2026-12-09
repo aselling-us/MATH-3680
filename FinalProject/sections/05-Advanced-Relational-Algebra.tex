@@ -7,7 +7,179 @@ $$
 \text{Human English Request} \implies \text{Relational Alg} \implies \text{SQL Query}
 $$
 
-To do this, we needed to reintroduce some new concepts in relational algebra:
+To do this, we needed to reintroduce some new concepts in relational algebra.
+
+\begin{sqloperation}
+  {ORDER BY <field> [ASC|DESC]}
+  {Sorting}
+  {$\tau$}
+
+\begin{minted}{sql}
+SELECT *
+FROM Employees
+ORDER BY salary DESC, last_name ASC;
+\end{minted}
+In relational algebra, we can represent this as \[\tau_{salary \, \text{DESC}, last\_name \, \text{ASC}}(Employees)\] where $\tau$ is the sorting operator.
+\end{sqloperation}
+
+\begin{sqloperation}
+  {GROUP BY <field...>}
+  {Grouping}
+  {$\gamma$}
+\index{keywords!GROUP BY}
+\begin{minted}{sql}
+SELECT department, COUNT(*) as employee_count
+FROM Employees
+GROUP BY department;
+\end{minted}
+In relational algebra, we can represent this as \[\gamma_{department}(\sigma_{department}(Employees))\] where $\gamma$ is the grouping operator.
+\end{sqloperation}
+
+When GROUP BY is used, it is paired with aggregate functions within the selection condition:
+
+\begin{minted}{sql}
+SELECT
+COUNT(*) AS employee_count,
+SUM(salary) AS total_salary,
+AVG(salary) AS average_salary,
+MIN(salary) AS lowest_salary,
+MAX(salary) AS highest_salary
+FROM Employees; 
+\end{minted}
+\index{keywords!COUNT}
+\index{keywords!SUM}
+\index{keywords!AVG}
+\index{keywords!MIN}
+\index{keywords!MAX}
 
 
+\begin{sqloperation}
+  {HAVING <condition>}
+  {Grouping}
+  {$\sigma$}
+\index{keywords!HAVING}
+Having is used to filter the results of a GROUP BY operation based on aggregate functions. It allows you to specify conditions on the groups.
+\begin{minted}{sql}
+SELECT department, COUNT(*) as employee_count
+FROM Employees
+GROUP BY department
+HAVING COUNT(*) > 5;
+\end{minted}
+In relation algebra, this can be represented as,
+\[
+\sigma_{\text{employee\_count} \, > \, 5}
+\left(
+  \gamma_{\text{department\_id};\ 
+    \operatorname{COUNT}(\text{employee\_id})\ \text{AS employee\_count}}
+  (\text{Employees})
+\right)
+\]
+\end{sqloperation}
 
+\begin{successbox}[A note on GROUP BY]
+    In a select statement, the group by clause must include all non-aggregated column from the select statement.
+
+    All fields of a select must fall in two categories: 
+    \begin{itemize}
+        \item Aggregated fields, which are the result of an aggregate function (COUNT, SUM, AVG, MIN, MAX).
+        \item Listed within the GROUP BY clause to create a subset of buckets. 
+    \end{itemize}
+\end{successbox}
+
+This section also taught us about other types of joins. 
+
+Other joins like \textit{LEFT (OUTER) JOIN} ($\leftouterjoin$)\index{keywords!LEFT JOIN} return all records from A, paired w/ matching records from B. If A has no B match, the result is NULL on the B side.
+
+
+There is also \textit{RIGHT (OUTER) JOIN} ($\rightouterjoin$)\index{keywords!RIGHT JOIN} return all records from B, paired w/ matching records from A. If B has no A match, the result is NULL on the A side.
+
+
+\mintinline{sql}|SELECT * FROM A RIGHT OUTER JOIN B ON...| is equivalent to \mintinline{sql}|SELECT * FROM B LEFT OUTER JOIN A ON...|.
+
+And \textit{FULL JOIN}\index{keywords!FULL JOIN} keeps all rows from both tables, even if both sides have no match.
+
+\subsection{In Depth Example From Quiz 4}
+Take for the following example from Quiz 4, Question 5 and 6.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|l|r|}
+\hline
+\underline{Name} & Country & State & HeightMeters \\
+\hline
+Mount Everest       & Nepal         & \textit{null} & 8848 \\
+Kanchenjunga        & Nepal         & \textit{null} & 8586 \\
+Aconcagua           & Argentina     & \textit{null} & 6962 \\
+Denali              & United States & Alaska        & 6191 \\
+Mount Logan         & Canada        & \textit{null} & 5959 \\
+Mount Kilimanjaro   & Tanzania      & \textit{null} & 5885 \\
+Pico Cristóbal Colón & Colombia     & \textit{null} & 5700 \\
+Mount Meru          & Tanzania      & \textit{null} & 4562 \\
+Mount Whitney       & United States & California    & 4421 \\
+Mount Rainier       & United States & Washington    & 4393 \\
+\hline
+\end{tabular}
+\caption{Sample Mountain table. Country and HeightMeters are non-null for all rows.}
+\end{table}
+
+\begin{question}
+\textit{FROM Quiz 4, Question 5} Based on the sample data above, compute the results of the following query. Provide your answer as a table of data.
+\begin{minted}{sql}
+    SELECT Country, COUNT(*) AS C1, COUNT(State) AS C2
+    FROM Mountain
+    GROUP BY Country
+    HAVING MAX(HeightMeters) - MIN(HeightMeters) > 1000;
+\end{minted}
+\begin{answer}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+Country & C1 & C2 \\
+\hline
+United States & 3 & 3 \\
+Tanzania      & 2 & 0 \\
+\hline
+\end{tabular}
+\caption{Answer to Quiz 4, Question 5. Note that null values do not contirbute to the COUNT(State) aggregate function.}
+\end{table}
+\end{answer}
+\end{question}
+
+
+\begin{question}
+\textit{FROM Quiz 4, Question 6} Given the information request "For each country, find the height of the tallest mountain" along with the following two SQL queries
+
+Use two `minipage`s inside a table to place the code blocks side by side:
+
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cc}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Query A}
+\begin{minted}{sql}
+SELECT m.Country, MAX(HeightMeters)
+FROM Mountain m
+GROUP BY m.Country;
+\end{minted}
+\end{minipage}
+&
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Query B}
+\begin{minted}{sql}
+SELECT DISTINCT m2.Country, m2.HeightMeters
+FROM Mountain m, Mountain m2
+WHERE m2.HeightMeters = (m.Country = m2.Country AND m.HeightMeters < m2.HeightMeters);
+\end{minted}
+\end{minipage}
+\end{tabular}
+\caption{Two SQL queries}
+\end{table}
+
+Do SQL queries (A) and (B) compute the same for all possible instances of the mountain table? If not, provide a counterexample. If not, briefly describe the conditions under which these two queries would return different results.
+\begin{answer}
+A and B do not compute the same for all possible instances of the mountain table. Query B returns mountains in a country that have a smaller height than the tallest mountain in that country, while Query A returns only the tallest mountain in each country. Mount Whitney and Denali are both in the US and both are taller than Mount Rainier, so Query B would return Mount Whitney and Denali, while Query A would only return Denali.
+\end{answer}
+\end{question}

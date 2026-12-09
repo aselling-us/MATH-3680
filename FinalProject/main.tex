@@ -13,6 +13,8 @@
 \usepackage{enumerate}
 \usepackage{array,tabularx,multirow} %Helpful for certain tables and table features
 \usepackage{graphicx}
+\usepackage{stix} % for left and right outer join
+\usepackage[T1]{fontenc}
 \graphicspath{ {./Images/} }
 \usepackage{mermaid}
 \usepackage{wrapfig}
@@ -81,6 +83,8 @@
 \renewenvironment{Solution}[1]
   {\par\noindent\phantomsection\textbf{Answer #1.}\label{sol:#1} }
   {\par\medskip}
+
+  
 \usepackage[en-US, showseconds=false, showzone=false]{datetime2}
 
 \usepackage{hyperref}%%Generally hyperref should be the last package loaded.
@@ -92,6 +96,22 @@
     linktoc=page          % make page nums clicable
 }
 
+
+\newenvironment{sqloperation}[3]
+  {
+    \begin{tcolorbox}[
+  colback=linkblue!5,
+  colframe=purple!50,
+        boxrule=.5pt
+    ]
+    \textbf{SQL operation:} \mintinline{sql}|{#1}|\\
+    \textbf{Relational algebra:} #2\\
+    \textbf{Symbol:} #3\\
+    \textbf{Example:}
+  }
+  {
+    \end{tcolorbox}
+  }
 % Begin Cover Page
 \title{Math 3680 — Final Project \\
 \large {A Typeset Document of Notes from CSC 3665 — \\
