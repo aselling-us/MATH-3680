@@ -2,12 +2,133 @@
 \subsection{Logical Query Planning}
 From the end of the last chapter, that is the main syntax that we learned for SQL. Now we wanted to learn how to design better queries, and, circularly, better databases.
 
-\newterm{Logical query planning} is the process of translating a SQL query into a sequence of operations that describe what data to retrieve and how the operations relate.
+\newterm{Logical query planning} is the process of translating a declarative SQL query into a procedural sequence of operations that describe what data to retrieve and how those operations relate. By representing a SQL query as an algebraic tree of relational operators (such as selection $\sigma$, projection $\pi$, and joins $\bowtie$), a database can alter the efficiency and optimize how it queries.
 
-By optimizing query processes, we require less of the
+A \newterm{logical processing order} is an order of SQL operations that the database calculates the queries. This is not the syntactical order of operations, but the order in which data is fetched. Blue in this diagram represents alternative operatation.
 
-% logical processing order
-% lqp trees
+% AI Modified: XYPic diagram for logical processing order
+\begin{figure}[ht]
+    \centering
+    \[
+        \xymatrix@C=2cm@R=1.5cm{
+        *+[F-]{\parbox{3.3cm}{\centering
+            \textbf{FROM \textcolor{blue}{\dots JOIN \dots ON}}\\
+            Identifies and combines tables
+        }}
+        \ar[r]
+        &
+        *+[F-]{\parbox{3.3cm}{\centering
+            \textbf{WHERE}\\
+            Finds rows meeting conditions
+        }}
+        \ar@/^1pc/[dl]
+        \\
+        *+[F-]{\parbox{3.3cm}{\centering
+            \textbf{GROUP BY}\\
+            Groups rows by column values
+        }}
+        \ar[r]
+        &
+        *+[F-]{\parbox{3.3cm}{\centering
+            \textbf{HAVING}\\
+            Finds groups meeting conditions
+        }}
+        \ar@/^1pc/[dl]
+        \\
+        *+[F-]{\parbox{3.3cm}{\centering
+            \textbf{SELECT}\\
+            Identifies columns
+        }}
+        \ar[r]
+        &
+        *+[F-]{\parbox{3.3cm}{\centering
+            \textcolor{blue}{\textbf{DISTINCT}}\\
+            Removes duplicate rows
+        }}
+        \ar@/^1pc/[dl]
+        \\
+        *+[F-]{\parbox{3.3cm}{\centering
+            \textcolor{blue}{\textbf{UNION}}\\
+            Combines query results
+        }}
+        \ar[r]
+        &
+        *+[F-]{\parbox{3.3cm}{\centering
+            \textbf{ORDER BY}\\
+            Sorts rows
+        }}
+        }
+    \]
+    \caption{SQL SELECT logical processing order}
+\end{figure}
+
+From here, we draw the trees growing down in that order, with \texttt{SELECT} and \texttt{ORDER BY} at the top, and \texttt{FROM} and table renames at the bottom.
+
+Take, for example, \textit{Lab365 Lab 5 Bakery-4}:
+\textit{Find all different cakes purchased on October 4, 2007. Each cake (flavor, food) is to be listed once. Sort output in alphabetical order by the cake flavor.}
+
+The solution for this is:
+\begin{minted}{sql}
+SELECT DISTINCT g.Flavor, g.Food
+FROM receipts r
+INNER JOIN items i ON i.Receipt = r.RNumber
+INNER JOIN goods g ON g.GId = i.Item
+WHERE (r.SaleDate = '2007-10-04' AND food="Cake")
+ORDER BY g.Flavor;
+\end{minted}
+
+This becomes the logical query plan:
+
+\begin{figure}[H]
+    \centering
+    \[
+        \xymatrix@C=0.8cm@R=1cm{
+        &&& \tau_{g.\text{Flavor}} \ar@{-}[d] \\
+        &&& \pi_{g.\text{Flavor},\,g.\text{Food}} \ar@{-}[d] \\
+        &&& \sigma_{r.\text{SaleDate} = \text{'2007-10-04'}
+            \,\land\, g.\text{Food} = \text{'Cake'}} \ar@{-}[d] \\
+        &&& \bowtie_{g.\text{GId} = i.\text{Item}}
+        \ar@{-}[dll] \ar@{-}[drr] \\
+        & \bowtie_{i.\text{Receipt} = r.\text{RNumber}}
+        \ar@{-}[dl] \ar@{-}[dr]
+        &&&& \rho_g(\text{goods}) \\
+        \rho_r(\text{receipts})
+        &&
+        \rho_i(\text{items})
+        }
+    \]
+    \label{fig:lqp1}
+\end{figure}
+with the general rule of thumb being draw the query as relational algebra, connecting each statement in the logical processing order.
+
+\begin{question}
+    \textit{Adapted from Quiz 5 Q2}
+    Draw the logical query plan for
+    \begin{minted}{sql}
+        SELECT B.Name, B.Country
+        FROM bands AS B
+        WHERE NOT EXISTS (
+        SELECT *
+        FROM bands AS B2
+        WHERE B2.Country = B.Country
+        AND B2.FormedIn > B.FormedIn
+        );
+    \end{minted}
+    \begin{answer}
+        \[
+            \xymatrix{
+                & \pi_{\text{Name, Title}} \ar@{-}[d] \\
+                & \sigma_{\text{Year} > 2000} \ar@{-}[d] \\
+                & \bowtie_{\text{B.BID} = \text{A.BandID}}
+                \ar@{-}[dl] \ar@{-}[dr] \\
+                \rho_{\text{B}}(\text{bands})
+                &&
+                \rho_{\text{A}}(\text{albums})
+            }
+        \]
+    \end{answer}
+\end{question}
+
 
 
 
@@ -126,8 +247,8 @@ Because a cycle exists between transactions, the schedule is \textbf{not conflic
                     \node (t1) at (0,0) {$T_1$};
                     \node (t2) at (3,0) {$T_2$};
                     \node (t3) at (1.5,-3) {$T_3$};
-                    \draw[->] (t2) node[above] {1} (t1);
-                    \draw[->] (t2) to[bend left] node[below] {2} (t3);
+                    \draw[->] (t2) to [bend right] node[above] {1} (t1);
+                    \draw[->] (t2) to[bend left] node[right] {2} (t3);
                     \draw[->] (t3) to[bend left] node[left] {3} (t1);
                 \end{tikzpicture}
             \end{center}

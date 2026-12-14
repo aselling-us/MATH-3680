@@ -1,10 +1,4 @@
-
-% Preamble:
-
-%Here's where packages go. 
-
-\documentclass{article} %lots of other options here, like amsart, among others
-
+\documentclass{article}
 % I am using a seperate file to include the packages / definitions for the doc
 \input{preamble.tex}
 
@@ -13,7 +7,6 @@
 \large {A Typeset Document of Notes from CSC 3665 — \\
 Introduction to Database Management Systems}}
 \author{Arjan Singh Ellingson}
-%\date{August 24th, 2026}
 \date{Last updated: \today\ at \DTMcurrenttime}
 \begin{document}
 \Opensolutionfile{allanswers} % Start recording answers
@@ -24,31 +17,48 @@ Introduction to Database Management Systems}}
 
 \newpage
 % seperates every section into its own file. All TOC and preamble stay in main
-\input{sections/01-Basic-Relational-Algebra.tex}
-\input{sections/02-Entity-Relationship-Diagrams.tex}
-\input{sections/03-Normalization.tex}
-\input{sections/04-Basic-SQL-Statements.tex}
-\input{sections/05-Advanced-Relational-Algebra.tex}
-\input{sections/06-Window-Functions.tex}
-\input{sections/07-LQP-CS.tex}
-% \section{Nested SQL}
+% previously was input, using include to utilize page breaks 
+\include{sections/01-Basic-Relational-Algebra.tex}
+\include{sections/02-Entity-Relationship-Diagrams.tex}
+\include{sections/03-Normalization.tex}
+\include{sections/04-Basic-SQL-Statements.tex}
+\include{sections/05-Advanced-Relational-Algebra.tex}
+\include{sections/06-Window-Functions.tex}
+\include{sections/07-LQP-CS.tex}
 
-\section{External Content Referenced}
-Here is where I wanted to link any external resources I used to help in learning the material outside of Cal Poly IP.
+% note: bypassed nested sql and python stuff since they are not heavily on final and not enough to cover in latex (and time constraints...)
 
-% https://dev.mysql.com/doc/en/create-table.html
+\section{Sources}
 
-% https://dev.mysql.com/doc/en/drop-table.html
+\subsection{Course Materials}
+These notes are based on lectures, slides, and quizzes from
+CSC 3665: Introduction to Database Management Systems, taught by
+Andrew Migler at Cal Poly in Fall 2026.
 
-% https://dev.mysql.com/doc/en/alter-table.html
+\subsection{External Resources}
+The following resources were used to supplement the course materials:
 
-% https://www.w3schools.com/sql/sql_constraints.asp
+\begin{itemize}
+    \item MySQL, \href{https://dev.mysql.com/doc/en/create-table.html}
+    {CREATE TABLE Statement}.
+    
+    \item MySQL, \href{https://dev.mysql.com/doc/en/drop-table.html}
+    {DROP TABLE Statement}.
+    
+    \item MySQL, \href{https://dev.mysql.com/doc/en/alter-table.html}
+    {ALTER TABLE Statement}.
+    
+    \item W3Schools, \href{https://www.w3schools.com/sql/sql_constraints.asp}
+    {SQL Constraints}.
+    
+    \item GeeksforGeeks, \href{https://www.geeksforgeeks.org/sql/window-functions-in-sql/}
+    {Window Functions in SQL}.
+\end{itemize}
 
-% seciton 6 : https://www.geeksforgeeks.org/sql/window-functions-in-sql/
 
 \Closesolutionfile{allanswers} % Stop recording answers
 \newpage
-\section{Answers to Practice Probs}
+\section{Answers}
 \input{allanswers}
 
 \newpage

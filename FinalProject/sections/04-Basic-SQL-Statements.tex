@@ -156,10 +156,10 @@ AND customer IS NOT NULL
 Other clauses in where allow for \newterm{wildcards}:
 \begin{itemize}
     \item \mintinline{sql}|WHERE Country IN ('USA', 'Canada')| Allows for a list of values to be checked against a field.
-    \item \mintinline{sql}|WHERE Airline LIKE 'United%'| \index{keywords!LIKE} Allows for a pattern to be matched against a field. The percent sign \% is a wildcard that matches any number of characters. \mintinline{sql}|WHERE name LIKE 'A%'| would match starting with A; \mintinline{sql}|WHERE name LIKE '%A'| would match ending with A; \mintinline{sql}|WHERE name LIKE 'b%s| would match starting with b and ending with s.
+    \item \mintinline{sql}|WHERE Airline LIKE 'United%'| \index{keywords!LIKE} Allows for a pattern to be matched against a field. The percent sign \% is a wildcard that matches any number of characters. \subitem \mintinline{sql}|WHERE name LIKE 'A%'| would match starting with A
+    \subitem \mintinline{sql}|WHERE name LIKE '%A'| would match ending with A \subitem \mintinline{sql}|WHERE name LIKE 'b%s'| would match starting with b and ending with s.
     \item \mintinline{sql}|WHERE Country IS NULL| \index{keywords!IS NULL} Checks if a field is empty.
     \item \mintinline{sql}|WHERE Country IS NOT NULL| Checks if a field is not empty.
-    \item 
 \end{itemize}
 
 
