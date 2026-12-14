@@ -1,0 +1,75 @@
+\section{Window Functions}
+\newterm{Window Functions} were then the next build block in order. Window functions allow for calculation across a set of rows, while keeping each row present and not collapsing into one value. A window is defined by an aggregation keyword followed by \mintinline{sql}|ORDER (PARTITION BY [col] <ORDER BY cols>)|.
+
+The basic syntax is (using an imaginary employee table)
+\begin{minted}{sql}
+SELECT name, age, department, salary,
+    AVG(salary) OVER (
+        PARTITION BY department
+    ) AS avg_salary
+FROM employee;
+\end{minted}
+
+The available aggregation keywords include aggregation functions and \index{ranked window functions}:
+\begin{itemize}
+    \item \newkeyword{COUNT(*)}, \newkeyword{SUM(<col>)}, \newkeyword{AVG(<col>)}, \newkeyword{MIN(<col>)}, \newkeyword{MAX(<col>)} from the previous section
+    \item \newkeyword{RANK} is an enumeration of highest to lowest, making duplicates as the same rank and skipping what would come next. 
+    \item \mintinline{sql}|DENSE_RANK()|\index{keywords!DENSE\_RANK} is an enumeration of highest to lowest, making duplicate values the same rank and assigning the next rank sequentially. In short, \mintinline{sql}|DENSE_RANK()| works like \mintinline{sql}|RANK()|, but it ensures the ranking sequence has no gaps.
+    \item \mintinline{sql}|ROW_NUMBER()|\index{keywords!ROW\_NUMBER} gives a unique number to each row in the result set. No two rows have the same number.
+\end{itemize}
+
+\subsection{Quiz Question}
+A question I practiced multiple times was: 
+
+\begin{question}
+\textit{From Quiz 5, Question 3}. Given $R(a,b,c)$, compute the following query:
+
+\begin{minted}{sql}
+    SELECT R.a, R.b, R.c,
+        ROW_NUMBER() OVER (PARTITION BY R.a ORDER BY R.b, R.c) AS R.d,
+        RANK() OVER (PARTITION BY R.a ORDER BY R.b) AS R.e,
+        DENSE_RANK() OVER (PARTITION BY R.a ORDER BY R.c DESC) AS R.f,
+        COUNT(*) OVER (PARTITION BY R.a, R.b) AS R.g,
+        MIN(R.c) OVER (PARTITION BY R.a, R.b) AS R.h
+    FROM R
+    ORDER BY R.a, R.b, R.c;
+\end{minted}
+
+Provided start table:
+\begin{table}[H]
+\centering
+\begin{tabular}{ccc}
+\textbf{a} & \textbf{b} & \textbf{c} \\
+1 & 1 & 4 \\
+1 & 1 & 7 \\
+1 & 2 & 9 \\
+2 & 1 & 5 \\
+2 & 2 & 3 \\
+2 & 2 & 5 \\
+\end{tabular}
+\end{table}
+
+\begin{answer}
+    
+\begin{table}[H]
+\begin{tabular}{llllllll}
+\textbf{a} & \textbf{b} & \textbf{c} & \textbf{d: row number} & \textbf{e: rank by b} & \textbf{f: dense rank by c descending} & \textbf{g: count by a, b} & \textbf{h: min c by a} \\
+1          & 1          & 4          & 1                      & 1                     & 3                                      & 2                         & 4                      \\
+1          & 1          & 7          & 2                      & 1                     & 2                                      & 2                         & 4                      \\
+1          & 2          & 9          & 3                      & 3                     & 1                                      & 1                         & 4                      \\
+2          & 1          & 5          & 1                      & 1                     & 1                                      & 1                         & 3                      \\
+2          & 2          & 3          & 2                      & 2                     & 2                                      & 2                         & 3                      \\
+2          & 2          & 5          & 3                      & 2                     & 1                                      & 2                         & 3                     
+\end{tabular}
+\end{table}
+
+\begin{enumerate}[label=(\textbf{\alph*})., start=4]
+  \item is calculated by splitting each into groups of the same (a) and then sorting by b or c.
+  \item ranks R.a based on the order of R.b. Equal values of b get the same rank, the next rank skips the positions used by the tie.
+  \item groups by same values of (a), then ranks in descending order, with matching values of b being the same then incrementing downwards
+  \item counts the number of matching groups where (a) and (b) are the same, then sets the corresponding row to the same count.
+  \item finds the minimum (c) value for each group of (a), then all rows get that value.
+\end{enumerate}
+
+\end{answer}    
+\end{question}

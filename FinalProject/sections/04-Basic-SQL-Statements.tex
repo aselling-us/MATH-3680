@@ -22,15 +22,15 @@ The \dots represents a comma seperated set of column definitions, in the form \t
 
 Where the constraints can help normalize the tables\index{keywords!constraints}
 \begin{itemize}
-    \item \mintinline{sql}|NOT NULL| \index{keywords!NOT NULL}Column may not have a null (empty) value.
-    \item \mintinline{sql}|UNIQUE|\index{keywords!UNIQUE} Column may not have an already existing value.
-    \item \mintinline{sql}|PRIMARY KEY|\index{keywords!PRIMARY KEY} Column uniquely indentifies a row of a table. This is a combination of \mintinline{sql}|NOT NULL| and \mintinline{sql}|UNIQUE|.
-    \item \mintinline{sql}|FOREIGN KEY|\index{keywords!FOREIGN KEY} Column points to a primary key of a seperate table. Actions that would destroy the link are prevented.
+    \item \newkeyword{NOT NULL} Column may not have a null (empty) value.
+    \item \newkeyword{UNIQUE} Column may not have an already existing value.
+    \item \newkeyword{PRIMARY KEY} Column uniquely indentifies a row of a table. This is a combination of \mintinline{sql}|NOT NULL| and \mintinline{sql}|UNIQUE|.
+    \item \newkeyword{FOREIGN KEY} Column points to a primary key of a seperate table. Actions that would destroy the link are prevented.
 \end{itemize}
 
-Running \mintinline{sql}|CREATE TABLE IF NOT EXISTS <table name>| prevents the table from being created if it already exists.\index{keywords!CREATE}
+Running \newkeyword{CREATE TABLE}, paired with \mintinline{sql}|IF NOT EXISTS <table name>|, prevents the table from being created if it already exists.
 
-Also there exists \mintinline{sql}|DROP TABLE IF EXISTS <table name>| which does not throw an error if a dropped table is already dropped.\index{keywords!DROP}
+Also there exists \newkeyword{DROP TABLE} (DROP TABLE IF EXISTS <table name>) which does not throw an error if a dropped table is already dropped.
 \subsubsection{Flights}
 For example, the flights database is constructed as followsx
 \begin{minted}{sql}

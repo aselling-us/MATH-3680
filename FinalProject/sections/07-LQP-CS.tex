@@ -1,0 +1,137 @@
+\section{Logical Query Planning, Precedence Graphs, and Conflict Serializability}
+\subsection{Logical Query Planning}
+From the end of the last chapter, that is the main syntax that we learned for SQL. Now we wanted to learn how to design better queries, and, circularly, better databases.
+
+\newterm{Logical query planning} is the process of translating a SQL query into a sequence of operations that describe what data to retrieve and how the operations relate.
+
+By optimizing query processes, we require less of the
+
+% logical processing order
+% lqp trees
+
+
+
+\subsection{Conflict Serializability and Precedence Graphs}
+
+A provided \newterm{schedule} interleaves operations from multiple transactions. A schedule will contain two types of transactions
+\begin{itemize}
+    \item $r_n(O)$: Transaction $T_n$ reads object $O$.
+    \item $w_n(O)$: Transaction $T_n$ writes object $O$.
+\end{itemize}
+
+
+\newterm{Conflict serializability} (CS) checks if a concurrent database schedule gives the same result as running transactions one after another (\textit{serially}\index{serially|see {Conflict serializability}}) without changing the order of conflicting operations. A schedule is conflict serializable if you can rearrange it into a serial schedule by swapping non-conflicting adjacent operations.
+
+Two transactions (synonymous to operations) conflict if they
+\begin{itemize}
+    \item belong to different transactions,
+    \item access the same item,
+    \item include at least one write
+\end{itemize}
+
+This includes pairs of $(\text{read} \rightarrow \text{write})$, $(\text{write} \rightarrow \text{write})$, and $(\text{write} \rightarrow \text{read})$ that operate on the same item via different transactions. Two reads of different transactions on the same item do not conflict, and operations on different objects do not conflict.
+
+The easiest way to check for CS is to draw a \newterm{precedence graph}:
+\begin{itemize}
+    \item Draw a node for each transaction (\(T_1, T_2, \dots, T_n\))
+    \item For every conflict ($(\text{read} \rightarrow \text{write})$, $(\text{write} \rightarrow \text{write})$, $(\text{write} \rightarrow \text{read})$), draw an arrow from the transaction that acts first to the one that acts later, if exists. They do not have to be immediately next to each other.
+    \item If a \newterm{cycle} ($A\rightarrow B \rightarrow A$) occurs in the precedence graph, the graph is \textbf{not conflict serializable}.
+\end{itemize}
+
+
+
+A schedule is conflict serializable exactly when its precedence graph has no cycle. If there is no cycle, follow the arrows to find a valid serial order.
+
+For example,
+
+\[r_1(A); r_2(B); w_1(A); r_2(A); w_2(B); w_2(A); r_1(B); w_1(B);\]
+
+In the above example, we notice that there are two conflicting transactions
+\[r_1(A); r_2(B); \underline{w_1(A); r_2(A)}; \underline{w_2(B)}; w_2(A); \underline{r_1(B)}; w_1(B);\]
+While there exist other conflicts, we only draw a line from one node to the next once per direction.
+\begin{figure}[H]
+    \begin{center}
+        \begin{tikzpicture}
+            \node (t1) at (0,0) {$T_1$};
+            \node (t2) at (3,0) {$T_2$};
+
+            \draw[->] (t1) to[bend left] node[above] {1} (t2);
+            \draw[->] (t2) to[bend left] node[below] {2} (t1);
+        \end{tikzpicture}
+    \end{center}
+\end{figure}
+Because a cycle exists between transactions, the schedule is \textbf{not conflict serializable}.
+
+\begin{question}
+    \textit{Quiz 5 Question 4}. Given the schedule below, draw the precedence graph and state whether or not the schedule is conflict serializable.
+    \[
+        r_1(A);r_2(A);r_1(B);r_2(B);r_3(A);r_4(B);w_1(A);w_2(B)
+    \]
+    \begin{answer}
+        I solved this by grouping the transactions on objects (A first, then B\dots).
+        I identified A's transactions as
+        \[r_1(A);r_2(A);r_3(A);w_1(A);\]
+        in which there is a conflict between \(T_2 \rightarrow T_1\) and  \(T_3 \rightarrow T_1\).
+        I then identified the transactions on B as
+        \[r_1(B);r_2(B);r_4(B);w_2(B)\]
+        which has conflicts between \(T_1 \rightarrow T_2\) and  \(T_4 \rightarrow T_2\).
+
+        The graph for this becomes:
+        \begin{figure}[H]
+            \begin{center}
+                \begin{tikzpicture}
+                    \node (t1) at (0,0) {$T_1$};
+                    \node (t2) at (3,0) {$T_2$};
+                    \node (t3) at (0,-3) {$T_3$};
+                    \node (t4) at (3,-3) {$T_4$};
+                    \draw[->] (t1) to[bend left] node[above] {1} (t2);
+                    \draw[->] (t2) to[bend left] node[below] {2} (t1);
+                    \draw[->] (t3) to[bend left] node[left] {3} (t1);
+                    \draw[->] (t4) to[bend right] node[right] {4} (t2);
+                \end{tikzpicture}
+            \end{center}
+        \end{figure}
+    \end{answer}
+\end{question}
+
+
+\begin{question}
+    Given the schedule below, which of the following actions could be
+    performed at the empty position to produce a conflict-serializable
+    schedule?
+
+    \[
+        r_2(A);\, w_2(A);\, r_3(C);\, w_2(B);\, w_3(A);\, \underline{\hspace{1cm}};\,
+        r_1(A);\, r_2(B);\, w_1(A);\, w_2(B);
+    \]
+
+    \begin{enumerate}[label=(\alph*)]
+        \item $w_1(C)$
+        \item $w_2(A)$
+        \item $r_3(C)$
+        \item $w_3(C)$
+        \item None of the above
+    \end{enumerate}
+    \begin{answer}
+        The answer is $r_3(C)$. I found this by grouping the items by object:
+        \[r_2(A), w_2(A),w_3(A),r_1(A),w_1(A)\]
+        \[r_3(C)\]
+        \[w_2(B),r_2(B),w_2(B)\]
+
+        This produced the precedence graph:
+
+        \begin{figure}[H]
+            \begin{center}
+                \begin{tikzpicture}
+                    \node (t1) at (0,0) {$T_1$};
+                    \node (t2) at (3,0) {$T_2$};
+                    \node (t3) at (1.5,-3) {$T_3$};
+                    \draw[->] (t2) node[above] {1} (t1);
+                    \draw[->] (t2) to[bend left] node[below] {2} (t3);
+                    \draw[->] (t3) to[bend left] node[left] {3} (t1);
+                \end{tikzpicture}
+            \end{center}
+        \end{figure}
+        Since two reads do not alter the graph, filling in \(r_3(C)\) does not alter the graph.
+    \end{answer}
+\end{question}

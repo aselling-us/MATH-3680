@@ -1,0 +1,112 @@
+
+\usepackage{amsmath} %includes lots of mathematical symbols and content
+\usepackage{lipsum} % For blind text
+\usepackage{fullpage}
+\usepackage{imakeidx} %make index
+\makeindex[title=Index of Terms, columns=3, columnsep=20pt, intoc]
+\usepackage{float} % for H for tables
+\usepackage{enumerate}
+\usepackage{array,tabularx,multirow} %Helpful for certain tables and table features
+\usepackage{graphicx}
+\usepackage{stix} % for left and right outer join
+\usepackage[T1]{fontenc}
+\graphicspath{ {./Images/} }
+\usepackage{mermaid}
+\usepackage{enumitem}
+\usepackage{wrapfig}
+% \usepackage{animate} % this is for the newly learned animated package
+\usepackage{xcolor} % Required for color names
+\definecolor{linkblue}{HTML}{56B7E6}
+
+% alternative: mdframed
+\usepackage{callouts-box} %% for notesbox used for callouts
+
+
+% italicize new terms, and add them to the index
+\newcommand{\newterm}[1]{\textit{#1}\index{#1}}
+% code represent new functions, as well as add them to the index
+\newcommand{\newkeyword}[1]{\mintinline{sql}|{#1}|\index{#1}}
+
+% TOC edits - nonstandard
+\usepackage{tocloft}
+\renewcommand{\contentsname}{Table of Contents} % Change title text
+\renewcommand{\cfttoctitlefont}{\hfill\Large\bfseries} % Center and style title
+\renewcommand{\cftaftertoctitle}{\hfill} % Required for centering
+\renewcommand{\cftsecfont}{\bfseries} % Section titles bold
+\renewcommand{\cftsecpagefont}{\bfseries} % Section page numbers bold
+\renewcommand{\cftsubsecfont}{\itshape\/} % Subsection titles italic
+
+% This is for code block environments. I have had trouble with installs ecpsecially between mac and windows shared repositories so if there are issues let me know! Build for me on macOS
+% also it requires python package pygmentize. if trouble try brew install pygments
+% minted may need to. point to python package /usr/bin/python3
+\usepackage{minted}
+
+\setminted{
+    linenos,
+  fontsize=\small,
+  breaklines,
+  % a single vertical line to the left of the code, not a full box
+  frame=leftline
+}
+
+\usepackage{amsthm}
+% The answers package is the simplest way to keep your exact \begin{question} and \begin{answer} syntax while moving all answers to the back of the document.
+\usepackage{answers}
+\tcbuselibrary{breakable,skins} % Loads breakable & skins safely on top of callouts-box's tcolorbox
+\Newassociation{answer}{Solution}{allanswers}
+
+\theoremstyle{definition}
+\newtheorem{question}{Question}
+\usepackage{etoolbox}
+\AtBeginEnvironment{question}{\def\Currentlabel{\thequestion}}
+
+\tcolorboxenvironment{question}{
+  colback=blue!10,
+  colframe=blue!30,
+  boxrule=0.5pt,
+  arc=3pt,
+  left=8pt, right=8pt,
+  top=6pt, bottom=6pt,
+  before skip=10pt,
+  after skip=10pt,
+  after upper={%
+    \par\vspace{-12pt}%
+    \noindent{\color{blue!30}\rule{\linewidth}{0.5pt}}%
+    \par\vspace*{1.5in}%
+    \noindent\hfill{\footnotesize\color{black!60} Answer on page~\pageref{sol:\thequestion}}%
+  },
+  breakable
+}
+
+\renewenvironment{Solution}[1]
+  {\par\noindent\phantomsection\textbf{Answer #1.}\label{sol:#1} }
+  {\par\medskip}
+
+  
+\usepackage[en-US, showseconds=false, showzone=false]{datetime2}
+
+\usepackage{hyperref}%%Generally hyperref should be the last package loaded.
+\hypersetup{
+    colorlinks=true,
+    linkcolor=linkblue,   % TOC entries, TOC/index page numbers, internal refs
+    urlcolor=linkblue,    % external URLs
+    citecolor=linkblue,
+    linktoc=page          % make page nums clicable
+}
+
+
+\newenvironment{sqloperation}[3]
+  {
+    \begin{tcolorbox}[
+  colback=linkblue!5,
+  colframe=purple!50,
+        boxrule=.5pt
+    ]
+    \textbf{SQL operation:} \mintinline{sql}|{#1}|\\
+    \textbf{Relational algebra:} #2\\
+    \textbf{Symbol:} #3\\
+    \textbf{Example:}
+  }
+  {
+    \end{tcolorbox}
+  }

@@ -3,7 +3,9 @@ PDF   = $(MAIN:.tex=.pdf)
 BUILD = build
 VENV  = .venv
 
-.PHONY: all setup open clean distclean
+.PHONY: all setup open clean distclean FORCE
+
+
 all: setup $(PDF)
 
 setup: $(VENV)/.installed
@@ -32,3 +34,9 @@ clean:
 distclean: clean
 	rm -f $(PDF)
 	rm -rf $(VENV)
+
+FORCE:
+$(PDF): $(MAIN) FORCE
+	mkdir -p $(BUILD)/mermaid
+	TEXINPUTS=".:$(BUILD):" latexmk -pdf -g -shell-escape -interaction=nonstopmode -outdir=$(BUILD) $(MAIN)
+	cp $(BUILD)/$(PDF) $(PDF)
